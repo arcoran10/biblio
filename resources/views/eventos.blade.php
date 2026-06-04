@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteca Online - Inicio</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul-oscuro: #0b3d91;
+      /* color principal */
+      --blanco: #ffffff;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      color: #222;
+    }
+
+    /* Navbar personalizado */
+    .navbar-custom {
+      background-color: var(--azul-oscuro);
+    }
+
+    .navbar-custom .nav-link,
+    .navbar-custom .navbar-brand {
+      color: var(--blanco);
+    }
+
+    .navbar-custom .nav-link:hover {
+      color: #cfe0ff;
+    }
+
+    /* Header / Hero */
+    .hero {
+      background: linear-gradient(90deg, rgba(11, 61, 145, 0.95), rgba(7, 38, 95, 0.9));
+      color: var(--blanco);
+      padding: 3rem 1rem;
+      border-radius: .5rem;
+      margin-bottom: 1.5rem;
+    
+    }
+
+    .card-small-icon {
+      font-size: 1.25rem;
+    }
+
+    /* Eventos (galería de imagenes) */
+    .event-placeholder {
+      background-color: #e9ecef;
+      border: 2px dashed #dee2e6;
+      min-height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6c757d;
+      border-radius: .375rem;
+    }
+
+    footer {
+      background-color: #0b2f6e;
+      color: #e9f2ff;
+      padding: 1.5rem 0;
+      margin-top: 2rem;
+    }
+
+    .popular-badge {
+      background-color: #ffe9a8;
+      color: #7b5200;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 767px) {
+      .hero {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <?php
+  $persona = session()->get('persona'); 
+  ?>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="#">
+        <i class="bi bi-journal-bookmark-fill me-2" style="font-size:1.35rem"></i>
+        <span class="fw-bold">Biblioteca Online</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link text-white" href="/">Inicio</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle text-white"
+              href="#"
+              role="button"
+              data-bs-toggle="dropdown">
+              Catálogo
+            </a>
+
+            <ul class="dropdown-menu">
+              <li>
+                <form action="catalogo_mostrar_libros" method="POST" class="m-0">
+                  {{ csrf_field() }}
+                  <button type="submit" class="dropdown-item" name="mostrar_catalogo_libro">
+                    Libros
+                  </button>
+                </form>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link text-white" href="/eventos">Eventos</a></li>
+          <li class="nav-item"><a class="nav-link text-white" href="/contacto">Contacto</a></li>
+          <li>
+            <?php
+if ($persona && $persona->rol === 'Administrador') {
+?>
+    <li class="nav-item"> 
+    <form action="{{ url('libro_comprobar') }}" method="post" class="d-inline"> 
+        {{ csrf_field() }} 
+        <button type="submit" class="nav-link btn btn-link text-warning fw-bold"> Gestión libros - Administrador </button> 
+    </form> 
+</li>
+<?php
+}
+?>
+          </li>
+        </ul>
+
+        <div class="d-flex">
+
+          <?php
+          if (!$persona) { ?>
+            <!-- Abre Ventana Modal Bootstrap 5 -- REGISTRO USUARIO NUEVO -->
+            <a href="#" class="btn btn-outline-light btn-sm me-2" data-bs-toggle="modal" data-bs-target="#registroModal">
+              <i class="bi bi-person-plus"></i> Registrarse</a>
+
+            <!-- Abre Ventana Modal Bootstrap 5 -- INICIO SESION -->
+            <a href="#" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#loginModal">
+              <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión</a>
+        </div>
+      <?php } else { ?>
+
+        <!-- PERFIL USUARIO  --  Modificaciones de datos -- Historial de préstamos -->
+        <form action="persona_editar" method="POST" class="d-inline">
+          <input type="hidden" name="_token" value="<?php echo csrf_token(); ?>">
+          <button type="submit" class="btn btn-outline-light btn-sm me-2" name="editar">
+            <i class="bi bi-person-plus"></i> <?php echo $persona->nombre . ' ' . $persona->apellidos; ?> -- Mi cuenta</button>
+        </form>
+
+
+        <!-- CIERRA SESION -->
+        <span class="fw-bold">
+        </span>
+        <form action="cerrar_sesion" method="POST" class="d-inline">
+          <input type="hidden" name="_token" value="<?php echo csrf_token(); ?>">
+          <button type="submit" class="btn btn-light btn-sm me-1"> Cerrar sesión</button>
+        </form>
+
+      <?php } ?>
+
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- CONTENIDO -->
+  <main class="container my-4">
+
+    <h2 class="mb-3">Eventos y Actividades</h2>
+    <p class="text-muted">Aquí encontrarás todas las actividades culturales y formativas organizadas por la biblioteca.</p>
+
+    <div class="row g-4">
+
+      <!-- LUDOTECA -->
+      <div class="col-md-6">
+        <div class="card evento-card h-100">
+          <div class="card-body">
+            <h5><i class="bi bi-controller"></i> Ludoteca</h5>
+            <p>Espacio dedicado a juegos de mesa, videojuegos educativos y actividades recreativas para niños y jóvenes.</p>
+            <p><strong>Encargada:</strong> Marta Sánchez</p>
+            <p><strong>Horario:</strong> Lunes a Viernes — 17:00 a 20:00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLASES DE MÚSICA -->
+      <div class="col-md-6">
+        <div class="card evento-card h-100">
+          <div class="card-body">
+            <h5><i class="bi bi-music-note-beamed"></i> Clases de Música</h5>
+            <p>Clases individuales y en grupo de guitarra, piano y lenguaje musical.</p>
+            <p><strong>Director:</strong> Alejandro Ruiz</p>
+            <p><strong>Horario:</strong> Martes y Jueves — 16:30 a 19:30</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLUB DE LECTURA -->
+      <div class="col-md-6">
+        <div class="card evento-card h-100">
+          <div class="card-body">
+            <h5><i class="bi bi-book"></i> Club de Lectura</h5>
+            <p>Reuniones mensuales para comentar libros seleccionados según temática y edad.</p>
+            <p><strong>Coordinadora:</strong> Laura Gómez</p>
+            <p><strong>Horario:</strong> Miércoles — 18:00 a 19:30</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLASES DE INFORMÁTICA -->
+      <div class="col-md-6">
+        <div class="card evento-card h-100">
+          <div class="card-body">
+            <h5><i class="bi bi-laptop"></i> Clases de Informática</h5>
+            <p>Formación básica y avanzada en informática, internet y programación.</p>
+            <p><strong>Profesor:</strong> David Torres</p>
+            <p><strong>Horario:</strong> Lunes, Miércoles y Viernes — 10:00 a 12:00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TALLERES -->
+      <div class="col-md-6">
+        <div class="card evento-card h-100">
+          <div class="card-body">
+            <h5><i class="bi bi-palette"></i> Talleres Creativos</h5>
+            <p>Pintura, escritura, manualidades y actividades culturales variadas.</p>
+            <p><strong>Encargada:</strong> Ana López</p>
+            <p><strong>Horario:</strong> Sábados — 11:00 a 13:00</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container text-center">© 2025 Biblioteca Online — Agenda cultural activa</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Ventana Modal BOOTSTRAP 5 -- INICIO SESION  -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+
+        <div class="modal-header" style="background:#0b3d91;color:white">
+          <h5 class="modal-title">
+            <i class="bi bi-person-lock me-1"></i> Acceso a la biblioteca
+          </h5>
+          <button type="button" class="btn-close btn-close-white"
+            data-bs-dismiss="modal"></button>
+        </div>
+
+        <form action="persona_comprobar" method="POST">
+          @csrf
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Usuario</label>
+              <input type="text" name="dni"
+                class="form-control"
+                placeholder="Introduce tu usuario"
+                required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Contraseña</label>
+              <input type="password" name="contrasenia"
+                class="form-control"
+                placeholder="Contraseña"
+                required>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal">
+              Cancelar
+            </button>
+
+            <button type="submit" class="btn btn-primary">
+              Entrar
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Ventana Modal BOOTSTRAP 5 -- REGISTRO USUARIO NUEVO  -->
+  <!-- ================= MODAL REGISTRO ================= -->
+  <div class="modal fade" id="registroModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+
+        <div class="modal-header" style="background:#0b3d91;color:white">
+          <h5 class="modal-title">
+            <i class="bi bi-person-plus-fill me-1"></i> Registro de usuario
+          </h5>
+          <button type="button"
+            class="btn-close btn-close-white"
+            data-bs-dismiss="modal"></button>
+        </div>
+
+        <form method="POST" action="persona_registro">
+          @csrf
+
+          <div class="modal-body">
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Nombre</label>
+                <input type="text"
+                  name="nombre"
+                  class="form-control"
+                  required>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Apellidos</label>
+                <input type="text"
+                  name="apellidos"
+                  class="form-control"
+                  required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email"
+                name="email"
+                class="form-control"
+                required>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">DNI</label>
+                <input type="text"
+                  name="dni"
+                  class="form-control"
+                  required>
+              </div>
+
+              <div class="col-md-3 mb-3">
+                <label class="form-label">Edad</label>
+                <input type="number"
+                  name="edad"
+                  class="form-control"
+                  required>
+              </div>
+
+              <div class="col-md-3 mb-3">
+                <label class="form-label">Teléfono</label>
+                <input type="tel"
+                  name="telefono"
+                  class="form-control"
+                  required>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Dirección</label>
+                  <input type="text"
+                    name="direccion"
+                    class="form-control"
+                    required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Población</label>
+                  <input type="text"
+                    name="poblacion"
+                    class="form-control"
+                    required>
+                </div>
+
+
+              </div>
+
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Contraseña</label>
+                  <input type="password"
+                    name="password"
+                    class="form-control"
+                    required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Confirmar contraseña</label>
+                  <input type="password"
+                    name="password_confirmation"
+                    class="form-control"
+                    required>
+                </div>
+              </div>
+
+              <div class="form-text">
+                La contraseña debe tener al menos 8 caracteres.
+              </div>
+
+            </div>
+
+            <div class="modal-footer">
+              <button type="button"
+                class="btn btn-outline-secondary"
+                data-bs-dismiss="modal">
+                Cancelar
+              </button>
+
+              <button type="submit" class="btn btn-primary">
+                Crear cuenta
+              </button>
+            </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>
